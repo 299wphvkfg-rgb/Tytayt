@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yanlış Analizi</title>
+<style>
+body{font-family:system-ui;padding:12px;background:#000;color:#eee}
+a{color:#8ab4ff}
+select,input,button{font-size:16px;padding:8px}
+.kutu{overflow-x:auto}
+table{border-collapse:collapse}
+td,th{border:1px solid #333;padding:4px 10px;text-align:center;white-space:nowrap}
+td:first-child,th:first-child{position:sticky;left:0;background:#000;text-align:left}
+input[type=checkbox]{width:22px;height:22px}
+#grafik{display:flex;flex-wrap:wrap;gap:24px}
+.pasta{width:240px;height:240px;border-radius:50%}
+</style>
+<a href="index.html">← Ana sayfa</a>
+<h1>Yanlış Analizi</h1>
+<select id="ders"></select>
+<input id="ad" placeholder="Deneme adı">
+<button id="ekle">Deneme ekle</button>
+<div class="kutu"><table id="tablo"></table></div>
+<div id="grafik"></div>
+<script>
+const D={
+"Matematik":"Temel Kavramlar,Sayılar,Bölme Bölünebilme,EBOB EKOK,Rasyonel Sayılar,Eşitsizlik,Mutlak Değer,Üslü Sayı,Köklü Sayılar,Çarpanlara Ayırma,Oran Orantı,Denklem,Sayı Problemleri,Kesir Problemleri,Yaş Problemleri,Hareket Problemleri,İşçi Problemleri,Yüzde Problemleri,Karışım Problemleri,Grafik Problemleri,Kümeler ve Kartezyen,Mantık,Fonksiyon,Polinom,2. Dereceden Denklem,Permütasyon Kombinasyon,Olasılık-Binom,Veri İstatistik",
+"Geometri":"Üçgende Açı,Dik Üçgen,Üçgende Alan,Üçgende Benzerlik,Üçgen Eşliği,Açı Kenar,Dikdörtgen,Dörtgen,Çokgenler,Katı Cisimler",
+"Fizik":"Fizik Bilimi,Madde ve Özellikleri,Hareket ve Kuvvet,Enerji,Isı ve Sıcaklık,Elektrostatik,Elektrik,Manyetizma,Basınç,Kaldırma Kuvveti,Dalgalar,Optik",
+"Kimya":"Kimya Bilimi,Atom,Periyodik Sistem,Etkileşimler,Maddenin Halleri,Kimyanın Temel Kanunları,Mol,Karışımlar,Asit Baz Tuz,Kimya Her Yerde",
+"Biyoloji":"Canlıların Özellikleri,Temel Bileşenler,Hücre,Sınıflandırma,Hücre Bölünmeleri,Kalıtım,Ekoloji"};
+const ilk=(a,s)=>({a,i:s.split(",")});
+let V={
+"Matematik":[ilk("Çap TYT","Sayılar,Üslü Sayı,Mantık"),ilk("Özdebir ilk prova","Mutlak Değer,Üslü Sayı,Sayı Problemleri,Yaş Problemleri,Mantık"),ilk("Toprak TYT","Kesir Problemleri,Fonksiyon,Permütasyon Kombinasyon,Veri İstatistik"),ilk("F denemesi","Fonksiyon,Veri İstatistik"),ilk("Yayın Denizi TYT","Rasyonel Sayılar,Kesir Problemleri,Fonksiyon")],
+"Geometri":[ilk("Çap TYT","Katı Cisimler"),ilk("Özdebir ilk prova","Dikdörtgen"),ilk("Toprak TYT","Çokgenler"),ilk("F denemesi","Açı Kenar,Dikdörtgen,Çokgenler")]};
+try{V=JSON.parse(localStorage.getItem("analiz2"))||V}catch(e){}
+const kaydet=()=>{try{localStorage.setItem("analiz2",JSON.stringify(V))}catch(e){}};
+for(const k in D) ders.add(new Option(k));
+function ciz(){
+  const s=ders.value, den=V[s]||=[], K=D[s].split(",");
+  const top=k=>den.filter(x=>x.i.includes(k)).length;
+  tablo.innerHTML="<tr><th>KONU</th><th>TOPLAM</th>"+den.map(()=>"<th></th>").join("")+"</tr>";
+  den.forEach((x,n)=>tablo.rows[0].cells[n+2].textContent=x.a);
+  K.forEach(k=>{
+    const r=tablo.insertRow();
+    r.insertCell().textContent=k;
+    r.insertCell().textContent=top(k);
+    den.forEach(x=>{
+      const c=document.createElement("input");
+      c.type="checkbox";c.checked=x.i.includes(k);
+      c.onchange=()=>{x.i=c.checked?[...x.i,k]:x.i.filter(y=>y!==k);kaydet();r.cells[1].textContent=top(k);pasta()};
+      r.insertCell().append(c);
+    });
+  });
+  pasta();
+}
+function pasta(){
+  const s=ders.value, l=D[s].split(",").map(k=>[k,V[s].filter(x=>x.i.includes(k)).length]).filter(x=>x[1]);
+  const t=l.reduce((a,x)=>a+x[1],0);
+  let b=0,d=[],y="";
+  l.forEach(([k,n],i)=>{
+    const r="hsl("+i*137%360+",65%,55%)", son=b+n/t*100;
+    d.push(r+" "+b+"% "+son+"%");b=son;
+    y+="<div style='color:"+r+"'>● "+k+": "+n+" (%"+(n/t*100).toFixed(1)+")</div>";
+  });
+  grafik.innerHTML=t?"<div class='pasta' style='background:conic-gradient("+d+")'></div><div>"+y+"</div>":"<p>Henüz yanlış yok.</p>";
+}
+ekle.onclick=()=>{if(!ad.value.trim())return;V[ders.value].push({a:ad.value.trim(),i:[]});ad.value="";kaydet();ciz()};
+ders.onchange=ciz;
+ciz();
+</script>
+</html>
