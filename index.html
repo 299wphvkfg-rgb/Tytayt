@@ -1,1 +1,50 @@
-
+<!DOCTYPE html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TYT AYT</title>
+<style>
+body{font-family:system-ui;max-width:600px;margin:auto;padding:16px;background:#111;color:#eee}
+section{background:#1e1e2a;padding:16px;border-radius:12px;margin:12px 0}
+input,button{font-size:16px;padding:8px;margin:4px 0}
+label{display:block;padding:6px}
+</style>
+<h1>TYT AYT Takip 🎯</h1>
+<section>
+<h2>Geri sayım</h2>
+Sınav tarihi: <input type="date" id="tarih">
+<h2 id="kalan">Tarih seç</h2>
+</section>
+<section>
+<h2>Net hesapla</h2>
+<input type="number" id="d" placeholder="Doğru">
+<input type="number" id="y" placeholder="Yanlış">
+<h3 id="net">Net: 0</h3>
+</section>
+<section>
+<h2>Konular</h2>
+<div id="liste"></div>
+</section>
+<script>
+const al = k => { try { return localStorage.getItem(k) } catch(e) { return null } };
+const koy = (k,v) => { try { localStorage.setItem(k,v) } catch(e) {} };
+function say(){
+  if(!tarih.value) return;
+  const gun = Math.ceil((new Date(tarih.value+"T00:00") - new Date())/86400000);
+  kalan.textContent = gun > 0 ? gun+" gün kaldı" : "Sınav günü geldi";
+}
+tarih.value = al("tarih") || "";
+tarih.onchange = () => { koy("tarih",tarih.value); say() };
+say();
+d.oninput = y.oninput = () => net.textContent = "Net: " + ((+d.value) - (+y.value)/4);
+["TYT Türkçe: Paragraf","TYT Matematik: Problemler","TYT Geometri: Üçgenler","AYT Matematik: Türev"].forEach(k => {
+  const l = document.createElement("label");
+  const c = document.createElement("input");
+  c.type = "checkbox";
+  c.checked = al(k) === "1";
+  c.onchange = () => koy(k, c.checked ? "1" : "0");
+  l.append(c, " " + k);
+  liste.append(l);
+});
+</script>
+</html>
